@@ -1,0 +1,571 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Pest\\Mixins\\Expectation\<mixed\>\:\:\$not\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/CapabilitiesEndpointTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Feature/CapabilitiesEndpointTest.php
+
+		-
+			message: '#^Cannot access offset ''conformance'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Feature/CapabilitiesEndpointTest.php
+
+		-
+			message: '#^Cannot call method toBeEmpty\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Feature/CapabilitiesEndpointTest.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$response contains generic class Illuminate\\Testing\\TestResponse but does not specify its types\: TResponse$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Feature/CapabilitiesEndpointTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/Datastreams\('' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: tests/Feature/Datastreams/IndexTest.php
+
+		-
+			message: '#^Cannot access offset ''definition'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Datastreams/PropertiesShapeTest.php
+
+		-
+			message: '#^Cannot access offset ''name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Datastreams/PropertiesShapeTest.php
+
+		-
+			message: '#^Cannot access offset ''symbol'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Datastreams/PropertiesShapeTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Datastreams/StoreTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Datastreams/StoreTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Feature/Datastreams/StoreTest.php
+
+		-
+			message: '#^Function validStorePayload\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Feature/Datastreams/StoreTest.php
+
+		-
+			message: '#^Access to protected property Collaborall\\TestbedSensordataServer\\Tests\\TestCase\:\:\$app\.$#'
+			identifier: property.protected
+			count: 2
+			path: tests/Feature/ExtensionGuardBootTest.php
+
+		-
+			message: '#^Cannot call method bind\(\) on Illuminate\\Foundation\\Application\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Feature/ExtensionGuardBootTest.php
+
+		-
+			message: '#^Cannot call method instance\(\) on Illuminate\\Foundation\\Application\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Feature/ExtensionGuardBootTest.php
+
+		-
+			message: '#^Access to protected property Collaborall\\TestbedSensordataServer\\Tests\\TestCase\:\:\$app\.$#'
+			identifier: property.protected
+			count: 2
+			path: tests/Feature/ExtensionGuardTest.php
+
+		-
+			message: '#^Cannot call method make\(\) on Illuminate\\Foundation\\Application\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Feature/ExtensionGuardTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Feature/FeaturesOfInterest/GeometryRoundTripTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Feature/FeaturesOfInterest/GeometryRoundTripTest.php
+
+		-
+			message: '#^Method Illuminate\\Testing\\TestResponse\<Symfony\\Component\\HttpFoundation\\Response\>\:\:assertStatus\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/GeometryTypeValidationTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/FeaturesOfInterest\('' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/IndexTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/IndexTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/ShowTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/ShowTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/StoreTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/StoreTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Feature/FeaturesOfInterest/UpdateTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/FeaturesOfInterest/UpdateTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/HistoricalLocation…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: tests/Feature/HistoricalLocations/IndexTest.php
+
+		-
+			message: '#^Parameter \#1 \$query of method Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\ExpandPlanner\:\:applyOptionsExceptExpand\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Relations\\Relation\<Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model, mixed\>, Illuminate\\Database\\Eloquent\\Relations\\HasMany\<Collaborall\\TestbedSensordataServer\\Entities\\Datastream, Collaborall\\TestbedSensordataServer\\Entities\\Thing\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/Integration/ODataParser/ExpandPlannerTest.php
+
+		-
+			message: '#^Parameter \#1 \$exception of method Pest\\Mixins\\Expectation\<\(Closure\)\|null\>\:\:toThrow\(\) expects \(Closure\(Throwable\)\: mixed\)\|string\|Throwable, Closure\(Collaborall\\TestbedSensordataServer\\Exceptions\\ODataParseException\)\: void given\.$#'
+			identifier: argument.type
+			count: 6
+			path: tests/Feature/Integration/ODataParser/OrderByPlannerTest.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$result contains generic class Illuminate\\Database\\Query\\Expression but does not specify its types\: TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Feature/Integration/Support/Casts/PostGisGeometryTest.php
+
+		-
+			message: '#^Parameter \#3 \$value of method Collaborall\\TestbedSensordataServer\\Support\\Casts\\PostGisGeometry\:\:set\(\) expects array\<string, mixed\>\|string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/Integration/Support/Casts/PostGisGeometryTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Feature/Locations/GeometryQueryCountTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Feature/Locations/GeometryQueryCountTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Feature/Locations/GeometryRoundTripTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Feature/Locations/GeometryRoundTripTest.php
+
+		-
+			message: '#^Method Illuminate\\Testing\\TestResponse\<Symfony\\Component\\HttpFoundation\\Response\>\:\:assertStatus\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: tests/Feature/Locations/GeometryTypeValidationTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/Locations\('' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: tests/Feature/Locations/IndexTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Locations/IndexTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Locations/ShowTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Locations/ShowTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Locations/StoreTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Locations/StoreTest.php
+
+		-
+			message: '#^Cannot access offset ''coordinates'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Feature/Locations/UpdateTest.php
+
+		-
+			message: '#^Cannot access offset ''type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Locations/UpdateTest.php
+
+		-
+			message: '#^Cannot access offset ''Sensor'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/ODataQuery/ExpandTest.php
+
+		-
+			message: '#^Cannot access offset ''name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Feature/ODataQuery/ExpandTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 7
+			path: tests/Feature/ODataQuery/ExpandTest.php
+
+		-
+			message: '#^Cannot access property \$feature_of_interest_id on Collaborall\\TestbedSensordataServer\\Entities\\Observation\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Feature/Observations/FoiAutoResolveTest.php
+
+		-
+			message: '#^Cannot access property \$name on Collaborall\\TestbedSensordataServer\\Entities\\FeatureOfInterest\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/Observations/FoiAutoResolveTest.php
+
+		-
+			message: '#^Cannot access offset ''value'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Feature/Observations/ShowTest.php
+
+		-
+			message: '#^Function validStoreObservationPayload\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Feature/Observations/StoreTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/ObservedProperties\('' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: tests/Feature/ObservedProperties/IndexTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/Sensors\('' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: tests/Feature/Sensors/IndexTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/Things\('' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: tests/Feature/Things/IndexTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Feature/Things/NestedLocationsTest.php
+
+		-
+			message: '#^Parameter \#1 \$exception of method Pest\\Mixins\\Expectation\<\(Closure\)\|null\>\:\:toThrow\(\) expects \(Closure\(Throwable\)\: mixed\)\|string\|Throwable, Closure\(Collaborall\\TestbedSensordataServer\\Exceptions\\ODataParseException\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/ODataParser/LexerTest.php
+
+		-
+			message: '#^Offset ''count'' might not exist on array\{filter\?\: Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\Node, top\?\: int, skip\?\: int, count\?\: bool, expand\?\: list\<Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\ExpandItem\>, select\?\: list\<string\>, orderby\?\: list\<array\{property\: string, direction\: string\}\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/ODataParser/ParserTest.php
+
+		-
+			message: '#^Offset ''expand'' might not exist on array\{filter\?\: Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\Node, top\?\: int, skip\?\: int, count\?\: bool, expand\?\: list\<Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\ExpandItem\>, select\?\: list\<string\>, orderby\?\: list\<array\{property\: string, direction\: string\}\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: tests/Unit/ODataParser/ParserTest.php
+
+		-
+			message: '#^Offset ''filter'' might not exist on array\{filter\?\: Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\Node, top\?\: int, skip\?\: int, count\?\: bool, expand\?\: list\<Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\ExpandItem\>, select\?\: list\<string\>, orderby\?\: list\<array\{property\: string, direction\: string\}\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/ODataParser/ParserTest.php
+
+		-
+			message: '#^Offset ''orderby'' might not exist on array\{filter\?\: Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\Node, top\?\: int, skip\?\: int, count\?\: bool, expand\?\: list\<Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\ExpandItem\>, select\?\: list\<string\>, orderby\?\: list\<array\{property\: string, direction\: string\}\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: tests/Unit/ODataParser/ParserTest.php
+
+		-
+			message: '#^Offset ''select'' might not exist on array\{filter\?\: Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\Node, top\?\: int, skip\?\: int, count\?\: bool, expand\?\: list\<Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\ExpandItem\>, select\?\: list\<string\>, orderby\?\: list\<array\{property\: string, direction\: string\}\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: tests/Unit/ODataParser/ParserTest.php
+
+		-
+			message: '#^Offset ''skip'' might not exist on array\{filter\?\: Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\Node, top\?\: int, skip\?\: int, count\?\: bool, expand\?\: list\<Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\ExpandItem\>, select\?\: list\<string\>, orderby\?\: list\<array\{property\: string, direction\: string\}\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/ODataParser/ParserTest.php
+
+		-
+			message: '#^Offset ''top'' might not exist on array\{filter\?\: Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\Node, top\?\: int, skip\?\: int, count\?\: bool, expand\?\: list\<Collaborall\\TestbedSensordataServer\\Services\\ODataParser\\Ast\\ExpandItem\>, select\?\: list\<string\>, orderby\?\: list\<array\{property\: string, direction\: string\}\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/ODataParser/ParserTest.php
+
+		-
+			message: '#^Parameter \#1 \$exception of method Pest\\Mixins\\Expectation\<\(Closure\)\|null\>\:\:toThrow\(\) expects \(Closure\(Throwable\)\: mixed\)\|string\|Throwable, Closure\(Collaborall\\TestbedSensordataServer\\Exceptions\\ODataParseException\)\: void given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Unit/ODataParser/SelectProjectorTest.php
+
+		-
+			message: '#^Cannot access offset ''\$ref'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Cannot access offset ''application/json'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Cannot access offset ''content'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Cannot access offset ''operationId'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Cannot access offset ''responses'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Cannot access offset ''schema'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Cannot access offset 200 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Function staBuildRoute\(\) has parameter \$methods with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/OpenApi/RouteIntrospectorTest.php
+
+		-
+			message: '#^Cannot access offset ''\$ref'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SchemaBuilderTest.php
+
+		-
+			message: '#^Cannot access offset ''items'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SchemaBuilderTest.php
+
+		-
+			message: '#^Cannot access offset ''value'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SchemaBuilderTest.php
+
+		-
+			message: '#^Cannot access offset ''/Things'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''200'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''Thing'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''description'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''get'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''maxLength'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''parameters'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''properties'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''required'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''responses'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''schemas'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 5
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''title'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/OpenApi/SpecMergerTest.php
+
+		-
+			message: '#^Cannot access offset ''error'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Unit/StaExceptionEnvelopeTest.php
+
+		-
+			message: '#^Parameter \#3 \$value of method Collaborall\\TestbedSensordataServer\\Support\\Casts\\JsonObject\:\:set\(\) expects array\<string, mixed\>\|stdClass\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Support/Casts/JsonObjectTest.php
+
+		-
+			message: '#^Parameter \#3 \$value of method Collaborall\\TestbedSensordataServer\\Support\\Casts\\JsonObject\:\:set\(\) expects array\<string, mixed\>\|stdClass\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Unit/Support/Casts/JsonObjectTest.php
+
+		-
+			message: '#^Parameter \#1 \$response of class Collaborall\\TestbedSensordataServer\\Tests\\Support\\StaResponse constructor expects Illuminate\\Testing\\TestResponse\<Illuminate\\Http\\Response\>, Illuminate\\Testing\\TestResponse\<Illuminate\\Http\\JsonResponse\> given\.$#'
+			identifier: argument.type
+			count: 17
+			path: tests/Unit/Support/StaResponseTest.php

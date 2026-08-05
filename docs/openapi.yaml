@@ -1,0 +1,5107 @@
+openapi: 3.1.0
+paths:
+  /:
+    get:
+      operationId: getCapabilities
+      tags:
+        - Capabilities
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capabilities'
+          description: 'Capabilities document.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'A query option was supplied at the service root.'
+      description: |
+        Lists the eight OGC entity sets available on this server plus the
+        conformance class IRIs the implementation claims. Implements
+        OGC 15-078r6 § 9.2.1.
+
+        Returns HTTP 400 with the STA error envelope when any OData query
+        option is supplied — the service root accepts no query options.
+      summary: 'Service root capabilities document.'
+  /Configurations:
+    get:
+      operationId: getConfigurationsIndex
+      tags:
+        - Configurations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: postConfigurationsStore
+      tags:
+        - Configurations
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Configurations'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/Configurations({id})':
+    get:
+      operationId: getConfigurationsShow
+      tags:
+        - Configurations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Configurations'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchConfigurationsUpdate
+      tags:
+        - Configurations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Configurations'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: putConfigurationsReplace
+      tags:
+        - Configurations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Configurations'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteConfigurationsDestroy
+      tags:
+        - Configurations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/Configurations({id})/DeviceModel':
+    get:
+      operationId: getConfigurationsDeviceModelShow
+      tags:
+        - DeviceModel
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModelCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Configurations({id})/Thing':
+    get:
+      operationId: getConfigurationsThingShow
+      tags:
+        - Thing
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /Datastreams:
+    get:
+      operationId: getDatastreamsIndex
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatastreamCollection'
+          description: 'Collection of Datastreams.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of Datastreams. Honours
+        `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.4 and § 9.2.6.
+      summary: 'List Datastreams.'
+    post:
+      operationId: postDatastreamsStore
+      tags:
+        - Datastreams
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Datastream'
+          description: 'Datastream created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed (missing field, malformed FK reference, unsupported observationType, malformed unitOfMeasurement, or invalid GeoJSON observedArea).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatastreamWrite'
+      description: |
+        Creates a new Datastream — the OGC pivot entity linking a Thing,
+        a Sensor and an ObservedProperty under a single unit of
+        measurement. Returns 201 with the created entity in the OGC envelope
+        and a `Location` header pointing at the new resource. Implements
+        OGC 15-078r6 § 8.2.4 and § 9.3.3.
+      summary: 'Create a Datastream.'
+  '/Datastreams({id})':
+    get:
+      operationId: getDatastreamsShow
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Datastream'
+          description: 'A single Datastream.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get a Datastream by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchDatastreamsUpdate
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Datastream'
+          description: 'Updated Datastream.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatastreamWrite'
+      summary: 'Partially update a Datastream.'
+    put:
+      operationId: putDatastreamsReplace
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Datastream'
+          description: 'Replaced Datastream.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatastreamWrite'
+      summary: 'Replace a Datastream.'
+    delete:
+      operationId: deleteDatastreamsDestroy
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      summary: 'Delete a Datastream.'
+  '/Datastreams({id})/Observations':
+    get:
+      operationId: getDatastreamsObservationsIndex
+      tags:
+        - Observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationCollection'
+          description: 'Collection of Observations attached to this Datastream.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Returns the OGC collection envelope of Observations attached to
+        the given Datastream. OGC 15-078r6 § 9.2.4 + § 8.2.7. Honours
+        `$top` / `$skip`.
+      summary: 'List Observations belonging to a Datastream.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      operationId: postDatastreamsObservationsStore
+      tags:
+        - Observations
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservationWrite'
+  '/Datastreams({id})/ObservedProperty':
+    get:
+      operationId: getDatastreamsObservedPropertyShow
+      tags:
+        - ObservedProperty
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservedProperty'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Datastreams({id})/Sensor':
+    get:
+      operationId: getDatastreamsSensorShow
+      tags:
+        - Sensor
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Datastreams({id})/Thing':
+    get:
+      operationId: getDatastreamsThingShow
+      tags:
+        - Thing
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /DeviceModels:
+    get:
+      operationId: getDeviceModelsIndex
+      tags:
+        - DeviceModels
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModelsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: postDeviceModelsStore
+      tags:
+        - DeviceModels
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModels'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/DeviceModels({id})':
+    get:
+      operationId: getDeviceModelsShow
+      tags:
+        - DeviceModels
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModels'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchDeviceModelsUpdate
+      tags:
+        - DeviceModels
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModels'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: putDeviceModelsReplace
+      tags:
+        - DeviceModels
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceModels'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteDeviceModelsDestroy
+      tags:
+        - DeviceModels
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/DeviceModels({id})/CompatibleConnectorModels':
+    get:
+      operationId: getDeviceModelsCompatibleConnectorModelsIndex
+      tags:
+        - CompatibleConnectorModels
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompatibleConnectorModelsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/DeviceModels({id})/Configurations':
+    get:
+      operationId: getDeviceModelsConfigurationsIndex
+      tags:
+        - Configurations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/DeviceModels({id})/Sensors':
+    get:
+      operationId: getDeviceModelsSensorsIndex
+      tags:
+        - Sensors
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /DeviceSecrets:
+    get:
+      operationId: getDeviceSecretsIndex
+      tags:
+        - DeviceSecrets
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSecretsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: postDeviceSecretsStore
+      tags:
+        - DeviceSecrets
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSecrets'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/DeviceSecrets({id})':
+    get:
+      operationId: getDeviceSecretsShow
+      tags:
+        - DeviceSecrets
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSecrets'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchDeviceSecretsUpdate
+      tags:
+        - DeviceSecrets
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSecrets'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: putDeviceSecretsReplace
+      tags:
+        - DeviceSecrets
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSecrets'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteDeviceSecretsDestroy
+      tags:
+        - DeviceSecrets
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/DeviceSecrets({id})/Thing':
+    get:
+      operationId: getDeviceSecretsThingShow
+      tags:
+        - Thing
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /FeaturesOfInterest:
+    get:
+      operationId: getFeaturesOfInterestIndex
+      tags:
+        - FeaturesOfInterest
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureOfInterestCollection'
+          description: 'Collection of FeaturesOfInterest.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of FeaturesOfInterest.
+        Honours `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.8 and § 9.2.6.
+
+        The OGC § 8.2.8 navigation properties `Observations` and the
+        inverse singleton `Observations({id})/FeatureOfInterest` depend
+        on the Observation entity (STA-008); they are not yet registered.
+        The `Observations@iot.navigationLink` is emitted per spec but
+        currently resolves to STA-404 — same forward-going pattern as
+        `Datastreams@iot.navigationLink` on Sensors/ObservedProperties
+        between STA-006/007 and STA-005.
+      summary: 'List FeaturesOfInterest.'
+    post:
+      operationId: postFeaturesOfInterestStore
+      tags:
+        - FeaturesOfInterest
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureOfInterest'
+          description: 'FeatureOfInterest created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed (missing field, unsupported encodingType, malformed GeoJSON, non-4326 CRS, unsupported feature.type).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureOfInterestWrite'
+      description: |
+        Creates a new FeatureOfInterest. Returns 201 with the created
+        entity in the OGC envelope and a `Location` header pointing at
+        the new resource. Implements OGC 15-078r6 § 8.2.8 and § 9.3.3.
+      summary: 'Create a FeatureOfInterest.'
+  '/FeaturesOfInterest({id})':
+    get:
+      operationId: getFeaturesOfInterestShow
+      tags:
+        - FeaturesOfInterest
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureOfInterest'
+          description: 'A single FeatureOfInterest.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get a FeatureOfInterest by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchFeaturesOfInterestUpdate
+      tags:
+        - FeaturesOfInterest
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureOfInterest'
+          description: 'Updated FeatureOfInterest.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureOfInterestWrite'
+      summary: 'Partially update a FeatureOfInterest.'
+    put:
+      operationId: putFeaturesOfInterestReplace
+      tags:
+        - FeaturesOfInterest
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureOfInterest'
+          description: 'Replaced FeatureOfInterest.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureOfInterestWrite'
+      summary: 'Replace a FeatureOfInterest.'
+    delete:
+      operationId: deleteFeaturesOfInterestDestroy
+      tags:
+        - FeaturesOfInterest
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      summary: 'Delete a FeatureOfInterest.'
+  '/FeaturesOfInterest({id})/Observations':
+    get:
+      operationId: getFeaturesOfInterestObservationsIndex
+      tags:
+        - Observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationCollection'
+          description: 'Collection of Observations referencing this FeatureOfInterest.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'List Observations referencing a FeatureOfInterest.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /HistoricalLocations:
+    get:
+      operationId: getHistoricalLocationsIndex
+      tags:
+        - HistoricalLocations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalLocationCollection'
+          description: 'Collection of HistoricalLocations.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of HistoricalLocations.
+        Honours `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.3 and § 9.2.6.
+      summary: 'List HistoricalLocations.'
+    post:
+      operationId: postHistoricalLocationsStore
+      tags:
+        - HistoricalLocations
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalLocation'
+          description: 'HistoricalLocation created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HistoricalLocationWrite'
+      description: |
+        Creates a new HistoricalLocation. Returns 201 with the created entity
+        in the OGC envelope and a `Location` header pointing at the new
+        resource. Implements OGC 15-078r6 § 8.2.3 and § 9.3.3.
+
+        Direct creation is rare — the dominant write path is the auto-trigger
+        on Thing↔Location mutation (ADR-0009).
+      summary: 'Create a HistoricalLocation.'
+  '/HistoricalLocations({id})':
+    get:
+      operationId: getHistoricalLocationsShow
+      tags:
+        - HistoricalLocations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalLocation'
+          description: 'A single HistoricalLocation.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get a HistoricalLocation by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchHistoricalLocationsUpdate
+      tags:
+        - HistoricalLocations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalLocation'
+          description: 'Updated HistoricalLocation.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HistoricalLocationWrite'
+      summary: 'Partially update a HistoricalLocation.'
+    put:
+      operationId: putHistoricalLocationsReplace
+      tags:
+        - HistoricalLocations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalLocation'
+          description: 'Replaced HistoricalLocation.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HistoricalLocationWrite'
+      summary: 'Replace a HistoricalLocation.'
+    delete:
+      operationId: deleteHistoricalLocationsDestroy
+      tags:
+        - HistoricalLocations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      summary: 'Delete a HistoricalLocation.'
+  '/HistoricalLocations({id})/Locations':
+    get:
+      operationId: getHistoricalLocationsLocationsIndex
+      tags:
+        - Locations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/HistoricalLocations({id})/Thing':
+    get:
+      operationId: getHistoricalLocationsThingShow
+      tags:
+        - Thing
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /Locations:
+    get:
+      operationId: getLocationsIndex
+      tags:
+        - Locations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationCollection'
+          description: 'Collection of Locations.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of Locations. Honours
+        `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.2 and § 9.2.6.
+      summary: 'List Locations.'
+    post:
+      operationId: postLocationsStore
+      tags:
+        - Locations
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: 'Location created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationWrite'
+      description: |
+        Creates a new Location. Returns 201 with the created entity in the
+        OGC envelope and a `Location` header pointing at the new resource.
+        Implements OGC 15-078r6 § 8.2.2 and § 9.3.3.
+      summary: 'Create a Location.'
+  '/Locations({id})':
+    get:
+      operationId: getLocationsShow
+      tags:
+        - Locations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: 'A single Location.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get a Location by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchLocationsUpdate
+      tags:
+        - Locations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: 'Updated Location.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationWrite'
+      summary: 'Partially update a Location.'
+    put:
+      operationId: putLocationsReplace
+      tags:
+        - Locations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+          description: 'Replaced Location.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationWrite'
+      summary: 'Replace a Location.'
+    delete:
+      operationId: deleteLocationsDestroy
+      tags:
+        - Locations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      summary: 'Delete a Location.'
+  '/Locations({id})/HistoricalLocations':
+    get:
+      operationId: getLocationsHistoricalLocationsIndex
+      tags:
+        - HistoricalLocations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalLocationCollection'
+          description: 'Collection of HistoricalLocations referencing this Location.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Nested navigation path per OGC 15-078r6 § 9.2.4 + § 8.2.3.
+      summary: 'List HistoricalLocations whose snapshot includes this Location.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Locations({id})/Things':
+    get:
+      operationId: getLocationsThingsIndex
+      tags:
+        - Things
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThingCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /Observations:
+    get:
+      operationId: getObservationsIndex
+      tags:
+        - Observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationCollection'
+          description: 'Collection of Observations.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of Observations.
+        Honours `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.7 and § 9.2.6. Storage is a
+        TimescaleDB hypertable on `phenomenon_time` (ADR-0011).
+      summary: 'List Observations.'
+    post:
+      operationId: postObservationsStore
+      tags:
+        - Observations
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+          description: 'Observation created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed (missing phenomenonTime / result / Datastream, malformed time, non-existent FK).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservationWrite'
+      description: |
+        Creates a new Observation. Returns 201 with the created entity
+        in the OGC envelope and a `Location` header pointing at the new
+        resource. Implements OGC 15-078r6 § 8.2.7, § 9.3.3 and § 10.2.1
+        (FeatureOfInterest auto-derivation).
+
+        Auto-derivation: when `FeatureOfInterest@iot.id` is omitted, the
+        server snapshots a new FeatureOfInterest row from the
+        Datastream's Thing's most-recently-attached Location and pins
+        the resulting FoI id on the Observation (ADR-0012). If that
+        Thing has no Locations the request returns STA-409 with
+        `target: FeatureOfInterest`. Supplying the FoI explicitly
+        bypasses the auto-derivation.
+      summary: 'Create an Observation.'
+  '/Observations({id})':
+    get:
+      operationId: getObservationsShow
+      tags:
+        - Observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+          description: 'A single Observation.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get an Observation by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchObservationsUpdate
+      tags:
+        - Observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+          description: 'Updated Observation.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservationWrite'
+      summary: 'Partially update an Observation.'
+    put:
+      operationId: putObservationsReplace
+      tags:
+        - Observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+          description: 'Replaced Observation.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservationWrite'
+      summary: 'Replace an Observation.'
+    delete:
+      operationId: deleteObservationsDestroy
+      tags:
+        - Observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      summary: 'Delete an Observation.'
+  '/Observations({id})/Datastream':
+    get:
+      operationId: getObservationsDatastreamShow
+      tags:
+        - Datastream
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatastreamCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Observations({id})/FeatureOfInterest':
+    get:
+      operationId: getObservationsFeatureOfInterestShow
+      tags:
+        - FeatureOfInterest
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureOfInterest'
+          description: 'The associated FeatureOfInterest.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Observation not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Returns the single FeatureOfInterest referenced by the
+        Observation. First singleton-`show` adopter of the
+        `Route::staNavigation` macro per ADR-0008's forward-design.
+      summary: 'Get the FeatureOfInterest associated with an Observation (singleton inverse navigation).'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /ObservedProperties:
+    get:
+      operationId: getObservedPropertiesIndex
+      tags:
+        - ObservedProperties
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservedPropertyCollection'
+          description: 'Collection of ObservedProperties.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of ObservedProperties.
+        Honours `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.6 and § 9.2.6.
+      summary: 'List ObservedProperties.'
+    post:
+      operationId: postObservedPropertiesStore
+      tags:
+        - ObservedProperties
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservedProperty'
+          description: 'ObservedProperty created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservedPropertyWrite'
+      description: |
+        Creates a new ObservedProperty. Returns 201 with the created entity
+        in the OGC envelope and a `Location` header pointing at the new
+        resource. Implements OGC 15-078r6 § 8.2.6 and § 9.3.3.
+      summary: 'Create an ObservedProperty.'
+  '/ObservedProperties({id})':
+    get:
+      operationId: getObservedPropertiesShow
+      tags:
+        - ObservedProperties
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservedProperty'
+          description: 'A single ObservedProperty.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get an ObservedProperty by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchObservedPropertiesUpdate
+      tags:
+        - ObservedProperties
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservedProperty'
+          description: 'Updated ObservedProperty.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservedPropertyWrite'
+      summary: 'Partially update an ObservedProperty.'
+    put:
+      operationId: putObservedPropertiesReplace
+      tags:
+        - ObservedProperties
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservedProperty'
+          description: 'Replaced ObservedProperty.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObservedPropertyWrite'
+      summary: 'Replace an ObservedProperty.'
+    delete:
+      operationId: deleteObservedPropertiesDestroy
+      tags:
+        - ObservedProperties
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      summary: 'Delete an ObservedProperty.'
+  '/ObservedProperties({id})/Datastreams':
+    get:
+      operationId: getObservedPropertiesDatastreamsIndex
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatastreamCollection'
+          description: 'Collection of Datastreams attached to this ObservedProperty.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Nested navigation path per OGC 15-078r6 § 9.2.4 + § 8.2.4.
+      summary: 'List Datastreams attached to an ObservedProperty.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /Sensors:
+    get:
+      operationId: getSensorsIndex
+      tags:
+        - Sensors
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SensorCollection'
+          description: 'Collection of Sensors.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of Sensors. Honours
+        `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.5 and § 9.2.6.
+      summary: 'List Sensors.'
+    post:
+      operationId: postSensorsStore
+      tags:
+        - Sensors
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+          description: 'Sensor created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorWrite'
+      description: |
+        Creates a new Sensor. Returns 201 with the created entity in the OGC
+        envelope and a `Location` header pointing at the new resource.
+        Implements OGC 15-078r6 § 8.2.5 and § 9.3.3.
+      summary: 'Create a Sensor.'
+  '/Sensors({id})':
+    get:
+      operationId: getSensorsShow
+      tags:
+        - Sensors
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+          description: 'A single Sensor.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get a Sensor by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchSensorsUpdate
+      tags:
+        - Sensors
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+          description: 'Updated Sensor.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorWrite'
+      summary: 'Partially update a Sensor.'
+    put:
+      operationId: putSensorsReplace
+      tags:
+        - Sensors
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensor'
+          description: 'Replaced Sensor.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensorWrite'
+      summary: 'Replace a Sensor.'
+    delete:
+      operationId: deleteSensorsDestroy
+      tags:
+        - Sensors
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      summary: 'Delete a Sensor.'
+  '/Sensors({id})/Datastreams':
+    get:
+      operationId: getSensorsDatastreamsIndex
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatastreamCollection'
+          description: 'Collection of Datastreams attached to this Sensor.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Nested navigation path per OGC 15-078r6 § 9.2.4 + § 8.2.4.
+      summary: 'List Datastreams attached to a Sensor.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /TaskingCapabilities:
+    get:
+      operationId: getTaskingCapabilitiesIndex
+      tags:
+        - TaskingCapabilities
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskingCapabilitiesCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: postTaskingCapabilitiesStore
+      tags:
+        - TaskingCapabilities
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskingCapabilities'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/TaskingCapabilities({id})':
+    get:
+      operationId: getTaskingCapabilitiesShow
+      tags:
+        - TaskingCapabilities
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskingCapabilities'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchTaskingCapabilitiesUpdate
+      tags:
+        - TaskingCapabilities
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskingCapabilities'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: putTaskingCapabilitiesReplace
+      tags:
+        - TaskingCapabilities
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskingCapabilities'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteTaskingCapabilitiesDestroy
+      tags:
+        - TaskingCapabilities
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/TaskingCapabilities({id})/Tasks':
+    get:
+      operationId: getTaskingCapabilitiesTasksIndex
+      tags:
+        - Tasks
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TasksCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/TaskingCapabilities({id})/Thing':
+    get:
+      operationId: getTaskingCapabilitiesThingShow
+      tags:
+        - Thing
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /Tasks:
+    get:
+      operationId: getTasksIndex
+      tags:
+        - Tasks
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TasksCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: postTasksStore
+      tags:
+        - Tasks
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tasks'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/Tasks({id})':
+    get:
+      operationId: getTasksShow
+      tags:
+        - Tasks
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tasks'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchTasksUpdate
+      tags:
+        - Tasks
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tasks'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: putTasksReplace
+      tags:
+        - Tasks
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tasks'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteTasksDestroy
+      tags:
+        - Tasks
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/Tasks({id})/TaskingCapability':
+    get:
+      operationId: getTasksTaskingCapabilityShow
+      tags:
+        - TaskingCapability
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskingCapabilityCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /Things:
+    get:
+      operationId: getThingsIndex
+      tags:
+        - Things
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThingCollection'
+          description: 'Collection of Things.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Malformed query option.'
+      description: |
+        Returns a paginated OGC collection envelope of Things. Honours
+        `$top` (default 100, max 10000) and `$skip` (default 0).
+        Implements OGC 15-078r6 § 8.2.1 and § 9.2.6.
+      summary: 'List Things.'
+    post:
+      operationId: postThingsStore
+      tags:
+        - Things
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+          description: 'Thing created.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThingWrite'
+      description: |
+        Creates a new Thing. Returns 201 with the created entity in the OGC
+        envelope and a `Location` header pointing at the new resource.
+        Implements OGC 15-078r6 § 8.2.1 and § 9.3.3.
+      summary: 'Create a Thing.'
+  '/Things({id})':
+    get:
+      operationId: getThingsShow
+      tags:
+        - Things
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+          description: 'A single Thing.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: 'Get a Thing by id.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: patchThingsUpdate
+      tags:
+        - Things
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+          description: 'Updated Thing.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThingWrite'
+      description: |
+        Applies the supplied properties to the entity. Implements OGC
+        15-078r6 § 9.3.4.
+      summary: 'Partially update a Thing.'
+    put:
+      operationId: putThingsReplace
+      tags:
+        - Things
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thing'
+          description: 'Replaced Thing.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Validation failed.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThingWrite'
+      description: |
+        Replaces the entity's representation. Implements OGC 15-078r6
+        § 9.3.5. Omitted nullable fields are reset to null.
+      summary: 'Replace a Thing.'
+    delete:
+      operationId: deleteThingsDestroy
+      tags:
+        - Things
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+          description: 'Deletion acknowledged.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Not found.'
+      description: |
+        Removes the entity and returns its `@iot.id` for confirmation.
+        Implements OGC 15-078r6 § 9.3.6.
+      summary: 'Delete a Thing.'
+  '/Things({id})/Configurations':
+    get:
+      operationId: getThingsConfigurationsIndex
+      tags:
+        - Configurations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Things({id})/ControlledDevices':
+    get:
+      operationId: getThingsControlledDevicesIndex
+      tags:
+        - ControlledDevices
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ControlledDevicesCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Things({id})/ControllingConnector':
+    get:
+      operationId: getThingsControllingConnectorShow
+      tags:
+        - ControllingConnector
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ControllingConnectorCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Things({id})/Datastreams':
+    get:
+      operationId: getThingsDatastreamsIndex
+      tags:
+        - Datastreams
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatastreamCollection'
+          description: 'Collection of Datastreams attached to this Thing.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Nested navigation path per OGC 15-078r6 § 9.2.4 + § 8.2.4.
+      summary: 'List Datastreams attached to a Thing.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Things({id})/DeviceSecrets':
+    get:
+      operationId: getThingsDeviceSecretsIndex
+      tags:
+        - DeviceSecrets
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSecretsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Things({id})/HistoricalLocations':
+    get:
+      operationId: getThingsHistoricalLocationsIndex
+      tags:
+        - HistoricalLocations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoricalLocationCollection'
+          description: 'Collection of HistoricalLocations attached to this Thing.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Nested navigation path per OGC 15-078r6 § 9.2.4 + § 8.2.3.
+      summary: 'List HistoricalLocations attached to a Thing.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/Things({id})/Locations':
+    get:
+      operationId: getThingsLocationsIndex
+      tags:
+        - Locations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationCollection'
+          description: 'Collection of Locations attached to this Thing.'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: |
+        Nested navigation path per OGC 15-078r6 § 9.2.4. Returns the
+        collection of Locations associated with the supplied Thing.
+      summary: 'List Locations attached to a Thing.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      operationId: postThingsLocationsStore
+      tags:
+        - Locations
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationWrite'
+  '/Things({id})/TaskingCapabilities':
+    get:
+      operationId: getThingsTaskingCapabilitiesIndex
+      tags:
+        - TaskingCapabilities
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskingCapabilitiesCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /auth/login:
+    post:
+      operationId: postAuthLogin
+      tags:
+        - auth
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/auth'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/logout:
+    post:
+      operationId: postAuthLogout
+      tags:
+        - auth
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/auth'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/me:
+    get:
+      operationId: getAuthMe
+      tags:
+        - auth
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/authCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/tokens:
+    get:
+      operationId: getAuthTokensIndex
+      tags:
+        - tokens
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tokensCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: postAuthTokensStore
+      tags:
+        - tokens
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tokens'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/auth/tokens/{id}':
+    delete:
+      operationId: deleteAuthTokensDestroy
+      tags:
+        - tokens
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /config:
+    get:
+      operationId: getConfigShow
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerConfig'
+    post:
+      operationId: postConfigUpdate
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerConfig'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServerConfigUpdate'
+  /conformance/runs:
+    post:
+      operationId: postConformanceStore
+      tags:
+        - Management
+      responses:
+        202:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRunQueued'
+          description: |
+            Run accepted and queued. The response carries the new run id;
+            poll `GET /v1.1/conformance/runs/{id}` for status transitions.
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Invalid request body.'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConformanceRunRequest'
+      description: |
+        Enqueue a new conformance run. The job executes asynchronously
+        via Laravel's queue system; the host must run a worker
+        (`php artisan queue:work --queue=default,sta-conformance`) for
+        the job to be picked up. Gated by `sta.write`.
+      summary: 'Enqueue a conformance run.'
+    get:
+      operationId: getConformanceIndex
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRunList'
+          description: |
+            Paginated list of conformance runs, most-recent-first. Each
+            item is the compact list shape (`ConformanceRunListItem`);
+            the full scenarios array is only available via the detail
+            endpoint.
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'Invalid `$top` or `$skip` value.'
+      description: |
+        List conformance runs newest-first, paginated. Implements §3.2
+        of `docs/management-api-spec.md` (STA-043, ADR-0018).
+        Gated by `sta.read` via the host's `StaGate` middleware.
+      summary: 'List conformance runs.'
+  '/conformance/runs/{id}':
+    get:
+      operationId: getConformanceShow
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRunDetail'
+          description: 'Full run detail including the per-scenario assertions.'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: 'No conformance run with this id.'
+      description: |
+        Fetch one conformance run by id with the full result envelope.
+        Gated by `sta.read`.
+      summary: 'Fetch one conformance run.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  '/conformance/runs/{id}/report.html':
+    get:
+      operationId: getConformanceReport
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: |
+            Verbatim ADR-0016 HTML report. Content-Security-Policy
+            disallows scripts and locks remote resources down to
+            Bootstrap on cdn.jsdelivr.net (the only external dep).
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: |
+            Run not found, not yet completed, or report file missing
+            from disk.
+      description: |
+        Serve the ADR-0016 HTML report for a completed run. 404 when
+        the run is still queued or running, or when the underlying
+        report file has been removed from disk. Gated by `sta.read`.
+      summary: 'HTML conformance report for a completed run.'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+  '/connectors/{connectorId}/health':
+    get:
+      operationId: getConnectorsHealth
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/info':
+    get:
+      operationId: getConnectorsInfo
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/quarantine':
+    get:
+      operationId: getConnectorsQuarantine
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/queue':
+    get:
+      operationId: getConnectorsQueue
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/runs':
+    get:
+      operationId: getConnectorsRunsIndex
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/runs/stats':
+    get:
+      operationId: getConnectorsRunsStats
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/runs/{id}':
+    get:
+      operationId: getConnectorsRunsShow
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    parameters:
+      -
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  '/connectors/{connectorId}/sources':
+    get:
+      operationId: getConnectorsSourcesIndex
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: postConnectorsSourcesCreate
+      tags:
+        - sources
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/sources'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/sources/{name}':
+    get:
+      operationId: getConnectorsSourcesShow
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: putConnectorsSourcesReplace
+      tags:
+        - sources
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/sources'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: patchConnectorsSourcesPatch
+      tags:
+        - sources
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/sources'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteConnectorsSourcesDelete
+      tags:
+        - sources
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - '@iot.id'
+                properties:
+                  '@iot.id': { type: integer }
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/sources/{name}/logs':
+    get:
+      operationId: getConnectorsSourcesLogs
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/sources/{name}/resync':
+    post:
+      operationId: postConnectorsSourcesResync
+      tags:
+        - sources
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/sources'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/sources/{name}/runs':
+    get:
+      operationId: getConnectorsSourcesRuns
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorAdminResponse'
+        404:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        502:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/sources/{name}/start':
+    post:
+      operationId: postConnectorsSourcesStart
+      tags:
+        - sources
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/sources'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/sources/{name}/stop':
+    post:
+      operationId: postConnectorsSourcesStop
+      tags:
+        - sources
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/sources'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  '/connectors/{connectorId}/sources/{name}/test-run':
+    post:
+      operationId: postConnectorsSourcesTest-run
+      tags:
+        - sources
+      responses:
+        201:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/sources'
+        422:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /health:
+    get:
+      operationId: getHealth
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: 'All four runtime checks passed.'
+        503:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthDegraded'
+          description: 'One or more runtime checks failed.'
+      description: |
+        Self-describing health probe. Returns the package version, an
+        ISO-8601 UTC timestamp and the status of the four runtime checks
+        (`database`, `timescaledb_extension`, `postgis_extension`,
+        `migrations`). Implements §1 of
+        `docs/management-api-spec.md` (ADR-0019).
+
+        Sits outside the `sta.read` gate so portals can probe before any
+        STA entity access has been granted. Still inherits the host's
+        `auth_middleware` group entry from `config.sensorthings.middleware`
+        — hosts that want unauthenticated health must mount this route
+        outside their auth group.
+      summary: 'Self-describing health probe.'
+  /observations/aggregate:
+    get:
+      operationId: getObservationsAggregate
+      tags:
+        - observations
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/observationsCollection'
+        400:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /stats:
+    get:
+      operationId: getStats
+      tags:
+        - Management
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+          description: |
+            Per-entity counts, observation time bounds and a seven-day
+            histogram. The `observations_approximate` flag indicates
+            whether the observation count came from `pg_class.reltuples`
+            (true, above the 1M-row threshold) or `SELECT count(*)`
+            (false, at or below the threshold). The
+            `observations.by_day_last_7` list is oldest-first.
+      description: |
+        Quick stats endpoint for portal dashboards. Implements §2 of
+        `docs/management-api-spec.md` (ADR-0020). Stays inside the
+        `sta.read` gate — counts can be sensitive operational data.
+      summary: 'Per-entity counts and observation time bounds.'
+  '/{any}':
+    options:
+      operationId: optionsCorsPreflight
+      tags:
+        - cors
+      responses: {  }
+components:
+  schemas:
+    Thing:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - name
+        - description
+        - properties
+        - Datastreams@iot.navigationLink
+        - HistoricalLocations@iot.navigationLink
+        - Locations@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+        Datastreams@iot.navigationLink:
+          type: string
+          format: uri
+        HistoricalLocations@iot.navigationLink:
+          type: string
+          format: uri
+        Locations@iot.navigationLink:
+          type: string
+          format: uri
+    ThingCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/Thing'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    Location:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - name
+        - description
+        - encodingType
+        - location
+        - properties
+        - Things@iot.navigationLink
+        - HistoricalLocations@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+        encodingType:
+          type: string
+          examples:
+            - application/geo+json
+            - application/vnd.geo+json
+        location:
+          $ref: '#/components/schemas/GeoJsonGeometry'
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+        Things@iot.navigationLink:
+          type: string
+          format: uri
+        HistoricalLocations@iot.navigationLink:
+          type: string
+          format: uri
+    LocationCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    Sensor:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - name
+        - description
+        - encodingType
+        - metadata
+        - properties
+        - Datastreams@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        encodingType:
+          type: string
+          examples:
+            - application/pdf
+            - text/html
+            - application/json
+            - text/xml
+        metadata:
+          type: string
+          description: |
+            Per OGC 15-078r6 § 8.2.5 this is free-form text — typically a URL
+            pointing to a SensorML / PDF document or an inline JSON / XML
+            description. No upper-bound validation in v1.
+        properties:
+          type: object
+          additionalProperties: true
+          description: |
+            OGC Map. An empty value serialises as `{}` (see ADR-0006).
+        Datastreams@iot.navigationLink:
+          type: string
+          format: uri
+    SensorCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sensor'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    ObservedProperty:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - name
+        - definition
+        - description
+        - properties
+        - Datastreams@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        name:
+          type: string
+          maxLength: 255
+        definition:
+          type: string
+          format: uri
+          maxLength: 2048
+          description: |
+            URI pointing at a controlled vocabulary entry (e.g. a QUDT URL).
+            OGC § 8.2.6. v1 validates the surface form only — vocabulary
+            resolution is out of scope.
+        description:
+          type: string
+        properties:
+          type: object
+          additionalProperties: true
+          description: |
+            OGC Map. An empty value serialises as `{}` (see ADR-0006).
+        Datastreams@iot.navigationLink:
+          type: string
+          format: uri
+    ObservedPropertyCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObservedProperty'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    HistoricalLocation:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - time
+        - Thing@iot.navigationLink
+        - Locations@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        time:
+          type: string
+          format: date-time
+          description: |
+            ISO 8601 datetime — the instant at which the Thing's set of
+            associated Locations changed. OGC § 8.2.3.
+        Thing@iot.navigationLink:
+          type: string
+          format: uri
+        Locations@iot.navigationLink:
+          type: string
+          format: uri
+      description: |
+        OGC § 8.2.3 — HistoricalLocation has no `properties` field. The
+        schema does not declare one and the resource never emits one
+        (verified by `tests/Feature/HistoricalLocations/PropertiesShapeTest.php`).
+    HistoricalLocationCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoricalLocation'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    Datastream:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - name
+        - description
+        - unitOfMeasurement
+        - observationType
+        - observedArea
+        - phenomenonTime
+        - resultTime
+        - properties
+        - Thing@iot.navigationLink
+        - Sensor@iot.navigationLink
+        - ObservedProperty@iot.navigationLink
+        - Observations@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        unitOfMeasurement:
+          $ref: '#/components/schemas/UnitOfMeasurement'
+        observationType:
+          type: string
+          format: uri
+          examples:
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_CategoryObservation'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_CountObservation'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_TruthObservation'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation'
+          description: |
+            URI from the OGC Observations & Measurements OM_Observation
+            hierarchy. The supported set is locked by `ObservationTypes`
+            in the package (extension is a one-line registry addition).
+        observedArea:
+          oneOf:
+            -
+              $ref: '#/components/schemas/GeoJsonGeometry'
+            -
+              type: 'null'
+          description: |
+            OGC § 8.2.4 — derived bounding shape of the Datastream's
+            Locations. v1 accepts a client-supplied GeoJSON polygon; the
+            auto-derivation from Locations is deferred to a follow-up
+            ticket. Null when no observedArea is recorded.
+        phenomenonTime:
+          oneOf:
+            -
+              type: string
+            -
+              type: 'null'
+          description: |
+            OGC § 8.2.4 — derived from the Datastream's Observations
+            (MIN..MAX of phenomenon_time). Per ADR-0010 Option A this is
+            computed at resource-emission time; STA-005 emits `null` until
+            STA-008 lands the Observations table.
+        resultTime:
+          oneOf:
+            -
+              type: string
+            -
+              type: 'null'
+          description: |
+            OGC § 8.2.4 — derived range of `result_time` over the
+            Datastream's Observations. Null until STA-008 (see
+            ADR-0010 / phenomenonTime).
+        properties:
+          type: object
+          additionalProperties: true
+          description: |
+            OGC Map. An empty value serialises as `{}` (see ADR-0006).
+        Thing@iot.navigationLink:
+          type: string
+          format: uri
+        Sensor@iot.navigationLink:
+          type: string
+          format: uri
+        ObservedProperty@iot.navigationLink:
+          type: string
+          format: uri
+        Observations@iot.navigationLink:
+          type: string
+          format: uri
+          description: |
+            Link to the Datastream's Observations collection. STA-008 lands
+            the endpoint; until then the link target returns 404.
+    DatastreamCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/Datastream'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    FeatureOfInterest:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - name
+        - description
+        - encodingType
+        - feature
+        - properties
+        - Observations@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        encodingType:
+          type: string
+          examples:
+            - application/geo+json
+            - application/vnd.geo+json
+        feature:
+          $ref: '#/components/schemas/GeoJsonGeometry'
+        properties:
+          type: object
+          additionalProperties: true
+          description: |
+            OGC Map. An empty value serialises as `{}` (see ADR-0006).
+        Observations@iot.navigationLink:
+          type: string
+          format: uri
+      description: |
+        OGC 15-078r6 § 8.2.8 — FeatureOfInterest entity. The geographic
+        feature an Observation is "about". `feature` carries a GeoJSON
+        geometry pinned to SRID 4326 (WGS 84) and is constrained to the
+        seven OGC `GeoJsonGeometry.type` values at the FormRequest layer
+        — same lock as `Location.location` (STA-003), see ADR-0007.
+
+        The `Observations@iot.navigationLink` is emitted per OGC § 8.2.8;
+        its target endpoint and the inverse singleton path
+        `Observations({id})/FeatureOfInterest` both depend on the
+        Observation entity (STA-008) and are not yet wired today.
+    FeatureOfInterestCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeatureOfInterest'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    Observation:
+      type: object
+      required:
+        - '@iot.id'
+        - '@iot.selfLink'
+        - phenomenonTime
+        - resultTime
+        - result
+        - resultQuality
+        - validTime
+        - parameters
+        - Datastream@iot.navigationLink
+        - FeatureOfInterest@iot.navigationLink
+      properties:
+        '@iot.id':
+          type: integer
+        '@iot.selfLink':
+          type: string
+          format: uri
+        phenomenonTime:
+          type: string
+          description: |
+            ISO 8601 TimeInstant or TimeInterval (`<start>/<end>`).
+            Indexed by the TimescaleDB partition key.
+        resultTime:
+          type: string
+          nullable: true
+        result:
+          description: |
+            Free-form per OMS. Can be a JSON number, string, boolean,
+            array (vector), or Map (complex). Round-trips byte-identical
+            through JSONB.
+        resultQuality:
+          type: object
+          additionalProperties: true
+          nullable: true
+        validTime:
+          type: string
+          nullable: true
+          description: |
+            OGC § 8.2.7 future-use TimeInterval. V1 always emits `null`.
+        parameters:
+          type: object
+          additionalProperties: true
+          nullable: true
+        Datastream@iot.navigationLink:
+          type: string
+          format: uri
+        FeatureOfInterest@iot.navigationLink:
+          type: string
+          format: uri
+      description: |
+        OGC SensorThings § 8.2.7 — Observation. The `result` value is
+        free-form per OMS (number, string, vector, complex Map); the
+        server stores the raw JSON without coercion. Storage is a
+        TimescaleDB hypertable partitioned on `phenomenon_time`
+        (ADR-0011).
+    ObservationCollection:
+      type: object
+      required:
+        - '@iot.count'
+        - value
+      properties:
+        '@iot.count':
+          type: integer
+          minimum: 0
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/Observation'
+        '@iot.nextLink':
+          type: string
+          format: uri
+    Capabilities:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntitySet'
+        serverSettings:
+          type: object
+          properties:
+            conformance:
+              type: array
+              items:
+                type: string
+                format: uri
+    EntitySet:
+      type: object
+      required:
+        - name
+        - url
+      properties:
+        name:
+          type: string
+          enum:
+            - Things
+            - Locations
+            - HistoricalLocations
+            - Datastreams
+            - Sensors
+            - ObservedProperties
+            - Observations
+            - FeaturesOfInterest
+        url:
+          type: string
+          format: uri
+    Health:
+      type: object
+      required:
+        - status
+        - checked_at
+        - version
+        - checks
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          description: |
+            Always `ok` on the 200 response. The 503 response uses the
+            `HealthDegraded` schema with `status: degraded`.
+        checked_at:
+          type: string
+          format: date-time
+          description: 'ISO-8601 UTC instant the checks completed.'
+        version:
+          type: string
+          description: |
+            Package version reported by Composer's InstalledVersions for
+            `collaborall/testbed-sensordata-server`. Falls back to
+            `0.0.0-dev` when the package is loaded outside a composer
+            install context.
+        checks:
+          type: object
+          required:
+            - database
+            - timescaledb_extension
+            - postgis_extension
+            - migrations
+          properties:
+            database:
+              type: string
+              enum:
+                - ok
+            timescaledb_extension:
+              type: string
+              enum:
+                - ok
+            postgis_extension:
+              type: string
+              enum:
+                - ok
+            migrations:
+              type: string
+              enum:
+                - ok
+    HealthDegraded:
+      type: object
+      required:
+        - status
+        - checked_at
+        - version
+        - checks
+        - errors
+      properties:
+        status:
+          type: string
+          enum:
+            - degraded
+        checked_at:
+          type: string
+          format: date-time
+        version:
+          type: string
+        checks:
+          type: object
+          required:
+            - database
+            - timescaledb_extension
+            - postgis_extension
+            - migrations
+          description: |
+            Per-check status. Possible values:
+            `database` — `ok`, `timeout`, `unreachable`.
+            `timescaledb_extension` / `postgis_extension` — `ok`,
+            `missing`, `unknown` (`unknown` is returned when the DB
+            check failed first and downstream checks were skipped).
+            `migrations` — `ok` or `pending: <migration_name>`.
+          properties:
+            database:
+              type: string
+            timescaledb_extension:
+              type: string
+            postgis_extension:
+              type: string
+            migrations:
+              type: string
+        errors:
+          type: array
+          items:
+            type: string
+          description: 'Human-readable error messages, one per failing check.'
+    Stats:
+      type: object
+      required:
+        - computed_at
+        - counts
+        - observations_approximate
+        - observations
+      properties:
+        computed_at:
+          type: string
+          format: date-time
+          description: 'ISO-8601 UTC instant the stats were computed.'
+        counts:
+          type: object
+          required:
+            - things
+            - locations
+            - historical_locations
+            - sensors
+            - observed_properties
+            - datastreams
+            - observations
+            - features_of_interest
+          properties:
+            things:
+              type: integer
+              minimum: 0
+            locations:
+              type: integer
+              minimum: 0
+            historical_locations:
+              type: integer
+              minimum: 0
+            sensors:
+              type: integer
+              minimum: 0
+            observed_properties:
+              type: integer
+              minimum: 0
+            datastreams:
+              type: integer
+              minimum: 0
+            observations:
+              type: integer
+              minimum: 0
+              description: |
+                Exact `SELECT count(*)` when at or below the
+                approximation threshold; planner-estimated
+                `pg_class.reltuples::bigint` above it. The
+                `observations_approximate` sibling flag tells the
+                consumer which path was taken.
+            features_of_interest:
+              type: integer
+              minimum: 0
+        observations_approximate:
+          type: boolean
+          description: |
+            `true` when the observations count was sourced from
+            `pg_class.reltuples` (i.e. exact count exceeded the
+            configured threshold, default 1,000,000); `false`
+            otherwise. Always present in the response.
+        observations:
+          type: object
+          required:
+            - earliest_phenomenon_time
+            - latest_phenomenon_time
+            - by_day_last_7
+          properties:
+            earliest_phenomenon_time:
+              type: string
+              format: date-time
+              nullable: true
+              description: |
+                ISO-8601 UTC timestamp of the earliest Observation in
+                the table, or `null` when the table is empty.
+            latest_phenomenon_time:
+              type: string
+              format: date-time
+              nullable: true
+              description: |
+                ISO-8601 UTC timestamp of the latest Observation, or
+                `null` when the table is empty.
+            by_day_last_7:
+              type: array
+              description: |
+                Seven daily buckets, oldest-first (ADR-0020). Days
+                with no Observations are present with `count: 0`,
+                so the array always has exactly 7 items.
+              minItems: 7
+              maxItems: 7
+              items:
+                type: object
+                required:
+                  - day
+                  - count
+                properties:
+                  day: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+                  count: { type: integer, minimum: 0 }
+    ServerConfig:
+      type: object
+      description: |
+        Effective server configuration — a snake_case mirror of
+        `config/sensorthings.php` with any persisted runtime overrides
+        layered on top. Returned by `GET /v1.1/config` and echoed back by
+        `POST /v1.1/config`. Read-only sections (`route_prefix`,
+        `connection`, `auth_middleware`, `middleware`, `gates`,
+        `extensions_required`, `tenancy`) reflect deploy-time wiring; the
+        portal renders them as inert KV-grids.
+      required:
+        - route_prefix
+        - connection
+        - auth_middleware
+        - middleware
+        - gates
+        - pagination
+        - odata
+        - bulk
+        - links
+        - extensions_required
+        - conformance
+        - tenancy
+        - retention
+      properties:
+        route_prefix:
+          type: string
+        connection:
+          type: object
+          required:
+            - name
+            - driver
+          properties:
+            name:
+              type: string
+            driver:
+              type: string
+              nullable: true
+        auth_middleware:
+          type: string
+        middleware:
+          type: array
+          items:
+            type: string
+        gates:
+          type: object
+          required:
+            - read
+            - write
+          properties:
+            read:
+              type: string
+            write:
+              type: string
+        pagination:
+          type: object
+          required:
+            - default_top
+            - max_top
+          properties:
+            default_top:
+              type: integer
+              minimum: 1
+            max_top:
+              type: integer
+              minimum: 1
+        odata:
+          type: object
+          required:
+            - expand_max_depth
+            - expand_default_top
+          properties:
+            expand_max_depth:
+              type: integer
+              minimum: 1
+            expand_default_top:
+              type: integer
+              minimum: 1
+        bulk:
+          type: object
+          required:
+            - max_payload_bytes
+            - max_items
+          properties:
+            max_payload_bytes:
+              type: integer
+              minimum: 1
+            max_items:
+              type: integer
+              minimum: 1
+        links:
+          type: object
+          required:
+            - base_url
+          properties:
+            base_url:
+              type: string
+              format: uri
+              nullable: true
+        extensions_required:
+          type: array
+          items:
+            type: string
+        conformance:
+          type: object
+          required:
+            - server_url
+            - oracle_url
+            - enabled_scenarios
+            - schedule
+          properties:
+            server_url:
+              type: string
+              format: uri
+              nullable: true
+            oracle_url:
+              type: string
+              format: uri
+              nullable: true
+            enabled_scenarios:
+              type: array
+              items:
+                type: string
+            schedule:
+              type: string
+              nullable: true
+              description: '5-field cron expression, or null when scheduling is off.'
+        tenancy:
+          type: object
+          required:
+            - schema_per_license
+            - default_schema
+          properties:
+            schema_per_license:
+              type: boolean
+            default_schema:
+              type: string
+        retention:
+          type: object
+          required:
+            - observations_days
+          properties:
+            observations_days:
+              type: integer
+              nullable: true
+              minimum: 1
+    ServerConfigUpdate:
+      type: object
+      description: |
+        Sparse patch for `POST /v1.1/config`. Every field is optional;
+        only the runtime-editable subset is accepted. Out-of-range integers
+        are clamped into their documented bounds rather than rejected.
+        Read-only / deploy-time keys (`route_prefix`, `connection`,
+        `auth_middleware`, `gates`, `extensions_required`,
+        `conformance.server_url`, `conformance.oracle_url`, `tenancy`) are
+        rejected with a 400 OGC error envelope.
+      properties:
+        pagination:
+          type: object
+          properties:
+            default_top:
+              type: integer
+              minimum: 1
+              maximum: 1000
+            max_top:
+              type: integer
+              minimum: 1
+              maximum: 100000
+        odata:
+          type: object
+          properties:
+            expand_max_depth:
+              type: integer
+              minimum: 1
+              maximum: 5
+            expand_default_top:
+              type: integer
+              minimum: 1
+              maximum: 1000
+        bulk:
+          type: object
+          properties:
+            max_payload_bytes:
+              type: integer
+              minimum: 1024
+              maximum: 33554432
+            max_items:
+              type: integer
+              minimum: 1
+              maximum: 10000
+        conformance:
+          type: object
+          properties:
+            enabled_scenarios:
+              type: array
+              items:
+                type: string
+            schedule:
+              type: string
+              nullable: true
+    ConformanceRunRequest:
+      type: object
+      description: |
+        Optional request body for `POST /v1.1/conformance/runs`. Both
+        fields are optional; an empty body queues a run against every
+        registered scenario with no reference oracle.
+      properties:
+        scenarios:
+          type: array
+          description: |
+            Subset of scenario / entity-set names to run. When absent
+            or empty, all scenarios run. Names match the ADR-0016
+            scenario lineup (`core`, `filter`, `expand`, ...).
+          items:
+            type: string
+        oracle_url:
+          type: string
+          format: uri
+          nullable: true
+          description: |
+            Optional second-impl STA base URL to diff scenarios against.
+            When set, each scenario records side-by-side response
+            differences in the run's `oracle_diff` JSONB column.
+    ConformanceRunSummary:
+      type: object
+      required:
+        - passed
+        - failed
+        - warnings
+        - skipped
+      properties:
+        passed:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+        warnings:
+          type: integer
+          minimum: 0
+        skipped:
+          type: integer
+          minimum: 0
+    ConformanceRunQueued:
+      type: object
+      description: |
+        Response envelope for the 202 reply to `POST /v1.1/conformance/runs`.
+        Carries the new run id and the request shape the worker picked up.
+      required:
+        - id
+        - status
+        - queued_at
+        - scenarios
+        - oracle_url
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - queued
+        queued_at:
+          type: string
+          format: date-time
+        scenarios:
+          type: array
+          items:
+            type: string
+        oracle_url:
+          type: string
+          format: uri
+          nullable: true
+    ConformanceRunListItem:
+      type: object
+      description: |
+        Compact list-row shape; the detail endpoint serves the full
+        `ConformanceRunDetail` envelope including the per-assertion
+        scenarios array.
+      required:
+        - id
+        - status
+        - queued_at
+        - started_at
+        - finished_at
+        - duration_ms
+        - overall
+        - summary
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - completed
+            - failed
+        queued_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        duration_ms:
+          type: integer
+          nullable: true
+          minimum: 0
+        overall:
+          type: string
+          nullable: true
+          enum:
+            - pass
+            - partial
+            - fail
+            - skipped
+        summary:
+          oneOf:
+            -
+              $ref: '#/components/schemas/ConformanceRunSummary'
+            -
+              type: object
+              nullable: true
+    ConformanceRunList:
+      type: object
+      description: |
+        Paginated list envelope for `GET /v1.1/conformance/runs`. Mirrors
+        the OGC `value` + `@iot.nextLink` shape used by the entity
+        collection endpoints.
+      required:
+        - value
+      properties:
+        value:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConformanceRunListItem'
+        '@iot.nextLink':
+          type: string
+          format: uri
+          description: |
+            Present when more pages exist; absent on the last page.
+    ConformanceRunDetail:
+      type: object
+      description: |
+        Full run detail. `scenarios` carries the ADR-0016 per-scenario
+        result objects (`name`, `conformanceClass`, `status`,
+        `assertions`, ...). `report_url` resolves to the HTML report
+        endpoint when the run is completed and the file is on disk;
+        null otherwise.
+      required:
+        - id
+        - status
+        - queued_at
+        - started_at
+        - finished_at
+        - duration_ms
+        - overall
+        - summary
+        - scenarios
+        - oracle_url
+        - oracle_diff
+        - report_url
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - completed
+            - failed
+        queued_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        duration_ms:
+          type: integer
+          nullable: true
+          minimum: 0
+        overall:
+          type: string
+          nullable: true
+          enum:
+            - pass
+            - partial
+            - fail
+            - skipped
+        summary:
+          oneOf:
+            -
+              $ref: '#/components/schemas/ConformanceRunSummary'
+            -
+              type: object
+              nullable: true
+        scenarios:
+          type: array
+          nullable: true
+          items:
+            type: object
+            additionalProperties: true
+        oracle_url:
+          type: string
+          format: uri
+          nullable: true
+        oracle_diff:
+          type: object
+          nullable: true
+          additionalProperties: true
+        report_url:
+          type: string
+          format: uri
+          nullable: true
+    ThingWrite:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: STA-400
+            message:
+              type: string
+            target:
+              type: string
+              nullable: true
+    ConnectorAdminResponse:
+      type: object
+      description: |
+        Free-form passthrough of an on-prem STA Connector's `/admin/*`
+        response body, relayed verbatim by the server-side connector proxy
+        (docs/management-api-spec.md §11). The proxy does not reshape the
+        connector's payload, so the schema is intentionally open: the exact
+        keys depend on which admin route was proxied (health, queue, sources,
+        runs, …). See the connector's own management-api-spec for the per-route
+        shapes. The connector's admin token is never present in this body.
+      additionalProperties: true
+    GeoJsonGeometry:
+      type: object
+      description: |
+        GeoJSON geometry per RFC 7946. SRID 4326 (WGS 84) is pinned by the
+        server; supplying a `crs` member with a different SRID is rejected
+        with STA-422 (see docs/adr/0007-postgis-geojson-cast.md).
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - Point
+            - MultiPoint
+            - LineString
+            - MultiLineString
+            - Polygon
+            - MultiPolygon
+            - GeometryCollection
+        coordinates:
+          description: 'Coordinate array — shape depends on geometry type.'
+        crs:
+          type: object
+          nullable: true
+    LocationWrite:
+      type: object
+      required:
+        - name
+        - description
+        - encodingType
+        - location
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        encodingType:
+          type: string
+          enum:
+            - application/geo+json
+        location:
+          $ref: '#/components/schemas/GeoJsonGeometry'
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+    SensorWrite:
+      type: object
+      required:
+        - name
+        - description
+        - encodingType
+        - metadata
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        encodingType:
+          type: string
+          enum:
+            - application/pdf
+            - text/html
+            - application/json
+            - text/xml
+        metadata:
+          type: string
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+    ObservedPropertyWrite:
+      type: object
+      required:
+        - name
+        - definition
+        - description
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        definition:
+          type: string
+          format: uri
+          maxLength: 2048
+        description:
+          type: string
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+    HistoricalLocationWrite:
+      type: object
+      required:
+        - time
+        - Thing
+      properties:
+        time:
+          type: string
+          format: date-time
+        Thing:
+          type: object
+          required:
+            - '@iot.id'
+          properties:
+            '@iot.id':
+              type: integer
+              minimum: 1
+        Locations:
+          type: array
+          items:
+            type: object
+            required:
+              - '@iot.id'
+            properties:
+              '@iot.id':
+                type: integer
+                minimum: 1
+    DatastreamWrite:
+      type: object
+      required:
+        - name
+        - description
+        - unitOfMeasurement
+        - observationType
+        - Thing
+        - Sensor
+        - ObservedProperty
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        unitOfMeasurement:
+          $ref: '#/components/schemas/UnitOfMeasurement'
+        observationType:
+          type: string
+          format: uri
+          enum:
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_CategoryObservation'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_CountObservation'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_TruthObservation'
+            - 'http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation'
+        observedArea:
+          oneOf:
+            -
+              $ref: '#/components/schemas/GeoJsonGeometry'
+            -
+              type: 'null'
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+        Thing:
+          type: object
+          required:
+            - '@iot.id'
+          properties:
+            '@iot.id':
+              type: integer
+              minimum: 1
+        Sensor:
+          type: object
+          required:
+            - '@iot.id'
+          properties:
+            '@iot.id':
+              type: integer
+              minimum: 1
+        ObservedProperty:
+          type: object
+          required:
+            - '@iot.id'
+          properties:
+            '@iot.id':
+              type: integer
+              minimum: 1
+    UnitOfMeasurement:
+      type: object
+      required:
+        - name
+        - symbol
+        - definition
+      description: |
+        OGC 18-088 Table 10 — a mandatory object of three keys. Their values
+        MAY be null and SHALL be null when the Datastream has no unit (e.g. an
+        OM_TruthObservation). Responses always carry all three keys; the server
+        backfills any the client omitted with null.
+      properties:
+        name:
+          type:
+            - string
+            - 'null'
+        symbol:
+          type:
+            - string
+            - 'null'
+        definition:
+          type:
+            - string
+            - 'null'
+    FeatureOfInterestWrite:
+      type: object
+      required:
+        - name
+        - description
+        - encodingType
+        - feature
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        encodingType:
+          type: string
+          enum:
+            - application/geo+json
+        feature:
+          $ref: '#/components/schemas/GeoJsonGeometry'
+        properties:
+          type: object
+          additionalProperties: true
+          nullable: true
+    ObservationWrite:
+      type: object
+      required:
+        - phenomenonTime
+        - result
+        - Datastream
+      properties:
+        phenomenonTime:
+          type: string
+          description: 'ISO 8601 TimeInstant or TimeInterval (`<start>/<end>`).'
+        resultTime:
+          type: string
+          nullable: true
+        result:
+          description: 'Free-form per OMS. Required (presence only).'
+        resultQuality:
+          type: object
+          additionalProperties: true
+          nullable: true
+        parameters:
+          type: object
+          additionalProperties: true
+          nullable: true
+        Datastream:
+          type: object
+          required:
+            - '@iot.id'
+          properties:
+            '@iot.id':
+              type: integer
+        FeatureOfInterest:
+          type: object
+          nullable: true
+          description: |
+            Optional. When omitted the server auto-derives a
+            FeatureOfInterest by snapshotting the Datastream's Thing's
+            most-recently-attached Location into a fresh FoI row per
+            OGC § 10.2.1 (ADR-0012). If the Thing has no Locations the
+            request returns STA-409 with `target: FeatureOfInterest`.
+            Supplying `{ "@iot.id": N }` references an existing FoI and
+            bypasses the auto-derivation.
+          properties:
+            '@iot.id':
+              type: integer
+  parameters:
+    ExpandOption:
+      in: query
+      name: $expand
+      description: |
+        OGC SensorThings `$expand` query option per § 9.4.3. Comma-separated
+        list of OGC navigation property names; each may carry inner options
+        in `(...)` separated by `;` (e.g. `Datastreams($filter=name eq 'X';$top=5)`).
+        Supported inner options: `$filter`, `$top`, `$skip`, `$count`,
+        nested `$expand`. `$select` and `$orderby` parse but the planner
+        returns STA-400 deferring to STA-010c. Depth is limited to
+        `sensorthings.odata.expand_max_depth` (default 2); the default
+        per-relation `$top` is `sensorthings.odata.expand_default_top`
+        (default 100). Grammar: see ADR-0013 Subsequent Revisions.
+      schema:
+        type: string
+    FilterOption:
+      in: query
+      name: $filter
+      description: |
+        OGC SensorThings `$filter` query option per § 9.3.3. Boolean
+        expression over the entity's filterable properties (see the
+        entity's `odataProperties()` allowlist). Supports `eq`, `ne`,
+        `gt`, `ge`, `lt`, `le`, `and`, `or`, `not`, parenthesised
+        grouping, multi-segment property references (e.g.
+        `Datastreams/name eq 'X'` — STA-010b).
+      schema:
+        type: string
+    SelectOption:
+      in: query
+      name: $select
+      description: |
+        OGC SensorThings `$select` query option per § 9.4.4. Comma-
+        separated list of OGC property names on the **current** entity.
+        Nested paths (e.g. `Datastream/name`) are rejected per
+        RULES.md R5.4. Properties must appear in the entity's
+        `odataProperties()` allowlist. Mandatory bookkeeping (`@iot.id`,
+        `@iot.selfLink`) is always emitted; unselected navigation links
+        are dropped. When combined with `$expand`, the expanded
+        navigations are kept even if not named in `$select` (OGC
+        § 9.4.4 — expansion implies inclusion). Grammar: ADR-0013
+        Subsequent Revisions (STA-010c).
+      schema:
+        type: string
+    OrderByOption:
+      in: query
+      name: $orderby
+      description: |
+        OGC SensorThings `$orderby` query option per § 9.4.5. Comma-
+        separated list of `<property> [asc|desc]` pairs applied in
+        declaration order. Direction defaults to `asc` when omitted.
+        Properties must appear in the entity's `odataProperties()`
+        allowlist; nested paths rejected per RULES.md R5.4. Grammar:
+        ADR-0013 Subsequent Revisions (STA-010c).
+      schema:
+        type: string
+info:
+  title: testbed-sensordata-server
+  version: 0.3.0-dev
+  description: |
+    OGC SensorThings API v1.1 reference implementation, built for the
+    Geonovum Testbed Sensordata 2026 tender by Collaborall.
+
+    STA-003 lands the `Location` entity CRUD endpoints, the first nested
+    navigation path (`Things({id})/Locations`), the shared
+    PostGIS↔GeoJSON cast (ADR-0007) and the `Route::staNavigation` macro
+    (ADR-0008). Remaining entities (Datastream, Sensor, ObservedProperty,
+    Observation, FeatureOfInterest, HistoricalLocation) follow in
+    STA-004 through STA-009.
+  contact:
+    name: Collaborall
+    url: 'https://collaborall.com'
+  license:
+    name: Apache-2.0
+    url: 'https://www.apache.org/licenses/LICENSE-2.0'
+servers:
+  -
+    url: '{baseUrl}'
+    description: 'Configured base URL of the SensorThings server.'
+    variables:
+      baseUrl:
+        default: 'http://localhost/v1.1'

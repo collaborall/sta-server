@@ -1,0 +1,26 @@
+# Local dev/test stack: Postgres 16 + TimescaleDB + PostGIS in a single image.
+# Pinned image — bumps require an ADR and a green test run on the new tag.
+services:
+  pgsql_sta:
+    image: timescale/timescaledb-ha:pg16.4-ts2.17.1-all
+    container_name: sta-server-pgsql
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sensorthings
+      POSTGRES_USER: sta
+      POSTGRES_PASSWORD: sta
+      # The -ha image bundles TimescaleDB and PostGIS but does not auto-create
+      # extensions in the application database. The init script below does that.
+    ports:
+      - "54329:5432"
+    volumes:
+      - pgsql_sta_data:/home/postgres/pgdata/data
+      - ./database/docker/init-extensions.sql:/docker-entrypoint-initdb.d/00-init-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sta -d sensorthings"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgsql_sta_data:

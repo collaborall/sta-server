@@ -1,0 +1,25 @@
+# Keep the docker build context lean when sta-server is consumed as a path
+# composer repository via build `additional_contexts:` (e.g. by sta-server-host's
+# Dockerfile, which does `COPY --from=sta-server / /sta-server`).
+#
+# Composer only needs the metadata, source, migrations, routes and config —
+# `composer install` will populate vendor/ inside the build stage.
+
+vendor/
+tests/
+docs/
+host/
+node_modules/
+.git/
+.github/
+.idea/
+.vscode/
+*.log
+phpunit.cache
+.phpunit.result.cache
+.phpunit.cache/
+storage/
+bootstrap/cache/
+.env
+.env.*
+!.env.example

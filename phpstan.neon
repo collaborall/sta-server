@@ -1,0 +1,61 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - vendor
+        - docs/integration
+    # reason: the integration-side `StaGate` class lives under
+    # docs/integration/ant-backend/ (not in the package's PSR-4 roots)
+    # so the stats acceptance test exercises it via require_once.
+    # scanFiles makes PHPStan aware of the class without analysing it
+    # (the file stays in excludePaths), which lets the test reference
+    # the FQCN without level-max ignore comments.
+    scanFiles:
+        - docs/integration/ant-backend/app/Modules/SensorThings/Http/Middleware/StaGate.php
+    tmpDir: .phpstan-cache
+    treatPhpDocTypesAsCertain: false
+
+    # reason: Laravel Sanctum's `PersonalAccessToken` model ships without
+    # @property annotations for its DB columns. PHPStan therefore can't
+    # see id/name/abilities/expires_at/last_used_at/created_at as
+    # properties on instances obtained via $user->tokens() or
+    # ->currentAccessToken(). Our subclass `Entities\PersonalAccessToken`
+    # is annotated for its own use, but the relation typing comes from
+    # the base class. Ignore the specific known-good accesses.
+    ignoreErrors:
+        -
+            message: '#Access to an undefined property Laravel\\Sanctum\\PersonalAccessToken::\$(id|name|abilities|expires_at|last_used_at|created_at)\.#'
+            path: src/Http/Controllers/AuthController.php
+        -
+            message: '#Return type of call to method Illuminate\\Support\\Collection<int,array<string, mixed>>::all\(\) contains unresolvable type\.#'
+            path: src/Http/Controllers/AuthController.php
+        # reason: `currentAccessToken()` is typed as
+        # `HasApiTokens|TransientToken|null` upstream; the instanceof
+        # guards protect against TransientToken (cookie-session path)
+        # and null. PHPStan narrows away the union after we configure
+        # `Sanctum::usePersonalAccessTokenModel(...)` and considers the
+        # guards tautological — they aren't at runtime, so keep them.
+        -
+            message: '#Instanceof between Laravel\\Sanctum\\PersonalAccessToken and Laravel\\Sanctum\\PersonalAccessToken will always evaluate to true\.#'
+            path: src/Http/Controllers/AuthController.php
+        -
+            message: '#method Illuminate\\Database\\Eloquent\\Collection<int,Laravel\\Sanctum\\PersonalAccessToken>::map\(\) contains unresolvable type\.#'
+            path: src/Http/Controllers/AuthController.php
+
+# STA-023: Rebind `$this` inside Pest closures from Pest's declared
+# PHPUnit\Framework\TestCase to the project-local Tests\TestCase, which
+# extends Orchestra Testbench's Laravel TestCase and exposes the
+# Laravel test helpers (getJson, postJson, assertDatabaseHas, ...).
+services:
+    -
+        class: Collaborall\TestbedSensordataServer\Support\Phpstan\PestClosureThisRebinding
+        arguments:
+            testCaseClass: 'Collaborall\TestbedSensordataServer\Tests\TestCase'
+        tags:
+            - phpstan.functionParameterClosureThisExtension

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://phpunit.de/schema/11.0/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         executionOrder="random"
+         failOnRisky="true"
+         failOnWarning="true"
+         beStrictAboutOutputDuringTests="true"
+         beStrictAboutTestsThatDoNotTestAnything="true">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+            <!--
+                STA-038: `VerifyTest` is also claimed by the dedicated
+                `OpenApiVerify` testsuite below (added in STA-037).
+                PHPUnit emits a "Cannot add file ... as it was already
+                added to test suite" WARN when scanning, which fails
+                the build under `failOnWarning="true"`. Excluding the
+                file here scopes it to a single testsuite for
+                per-suite (pest `testsuite=...`) invocations. Full-
+                suite coverage runs (which scan directories rather
+                than honouring suite splits) still execute it.
+
+                Note: XML comments cannot contain the two-character
+                sequence consisting of a hyphen followed by another
+                hyphen, per the XML 1.0 spec, so the pest CLI flag
+                is spelled `testsuite=...` (without the leading two
+                hyphens) above.
+            -->
+            <exclude>tests/Feature/OpenApi/VerifyTest.php</exclude>
+        </testsuite>
+        <testsuite name="Architecture">
+            <directory>tests/Architecture</directory>
+        </testsuite>
+        <!--
+            STA-037 dedicated suite for `composer test:openapi-verify`.
+            Replaces a brittle `filter='Tests\\Feature\\OpenApi\\VerifyTest'`
+            invocation whose JSON-escaped double-backslashes happen to
+            survive shell+PCRE interpretation as literal `\F` / `\V`
+            (which are valid PCRE escapes matching the encoded Pest
+            test name). Any well-intentioned "tidy" pass that collapses
+            the double-backslashes to single ones would have silently
+            killed the OpenAPI drift gate, since `\F` is an undefined
+            PCRE escape and pattern compilation would fail (Pest
+            reports `INFO No tests found.` and exits 0). A single-file
+            `<file>` testsuite is unambiguous, rehome-resistant, and
+            matches independently of escape interpretation.
+        -->
+        <testsuite name="OpenApiVerify">
+            <file>tests/Feature/OpenApi/VerifyTest.php</file>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+    <!--
+        Coverage threshold (RULES.md R7.4: 85% line coverage on src/).
+
+        PHPUnit 11 / Pest 3 have no native XML attribute for minimum line
+        coverage on the coverage element (the only `threshold` attribute is
+        on `crap4j`, which is a complexity metric, not a coverage gate). The
+        threshold is therefore enforced by the `min=85` CLI flag, which is
+        baked into the `composer test` script and the CI workflow so that the
+        canonical local invocation matches CI. Plain `vendor/bin/pest`
+        (without `min`) deliberately remains the fast path for iterating on
+        tests.
+    -->
+    <coverage pathCoverage="false" includeUncoveredFiles="true">
+        <report>
+            <text outputFile="php://stdout" showOnlySummary="true"/>
+        </report>
+    </coverage>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="DB_CONNECTION" value="pgsql_sta"/>
+        <env name="STA_DB_HOST" value="127.0.0.1"/>
+        <env name="STA_DB_PORT" value="54329"/>
+        <env name="STA_DB_DATABASE" value="sensorthings"/>
+        <env name="STA_DB_USERNAME" value="sta"/>
+        <env name="STA_DB_PASSWORD" value="sta"/>
+        <env name="STA_BASE_URL" value="http://localhost/v1.1"/>
+    </php>
+</phpunit>

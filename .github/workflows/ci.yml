@@ -1,0 +1,204 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "STA-**"]
+  pull_request:
+  schedule:
+    # STA-013: nightly conformance run; the oracle docker-compose is too slow
+    # to run on every PR. Per-PR runs continue to use Pest's OGC checks.
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  static-analysis:
+    name: Pint + PHPStan + Rector
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache composer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.composer/cache/files
+            vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Pint (style check)
+        run: vendor/bin/pint --test
+
+      - name: PHPStan
+        run: composer stan -- --no-progress
+
+      - name: Rector (dry run)
+        run: vendor/bin/rector --dry-run
+
+  openapi-sync:
+    name: OpenAPI spec drift (sta:openapi:verify)
+    runs-on: ubuntu-latest
+
+    services:
+      pgsql_sta:
+        image: timescale/timescaledb-ha:pg16.4-ts2.17.1-all
+        env:
+          POSTGRES_DB: sensorthings
+          POSTGRES_USER: sta
+          POSTGRES_PASSWORD: sta
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U sta -d sensorthings"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo, pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: OpenAPI drift gate
+        env:
+          STA_DB_HOST: 127.0.0.1
+          STA_DB_PORT: 54329
+          STA_DB_DATABASE: sensorthings
+          STA_DB_USERNAME: sta
+          STA_DB_PASSWORD: sta
+        run: composer test:openapi-verify
+
+  tests:
+    name: Pest (Postgres + TimescaleDB + PostGIS)
+    runs-on: ubuntu-latest
+
+    services:
+      pgsql_sta:
+        image: timescale/timescaledb-ha:pg16.4-ts2.17.1-all
+        env:
+          POSTGRES_DB: sensorthings
+          POSTGRES_USER: sta
+          POSTGRES_PASSWORD: sta
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U sta -d sensorthings"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo, pdo_pgsql, pgsql
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Enable required extensions on pgsql_sta
+        env:
+          PGPASSWORD: sta
+        run: |
+          psql -h 127.0.0.1 -p 54329 -U sta -d sensorthings -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS timescaledb;"
+          psql -h 127.0.0.1 -p 54329 -U sta -d sensorthings -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+
+      - name: Pest
+        env:
+          STA_DB_HOST: 127.0.0.1
+          STA_DB_PORT: 54329
+          STA_DB_DATABASE: sensorthings
+          STA_DB_USERNAME: sta
+          STA_DB_PASSWORD: sta
+        run: composer test:coverage
+
+  conformance:
+    # STA-013: drives `php artisan sta:conformance` against a locally-booted
+    # `php artisan serve` instance. Runs on the nightly cron only — the
+    # combined boot + scenario run is too slow for per-PR CI, and the Pest
+    # OGC coverage in `tests` already gates structural conformance.
+    name: OGC conformance (nightly)
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+
+    services:
+      pgsql_sta:
+        image: timescale/timescaledb-ha:pg16.4-ts2.17.1-all
+        env:
+          POSTGRES_DB: sensorthings
+          POSTGRES_USER: sta
+          POSTGRES_PASSWORD: sta
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U sta -d sensorthings"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo, pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Enable required extensions
+        env:
+          PGPASSWORD: sta
+        run: |
+          psql -h 127.0.0.1 -p 54329 -U sta -d sensorthings -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS timescaledb;"
+          psql -h 127.0.0.1 -p 54329 -U sta -d sensorthings -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+
+      - name: Conformance scenarios (unit + feature)
+        env:
+          STA_DB_HOST: 127.0.0.1
+          STA_DB_PORT: 54329
+          STA_DB_DATABASE: sensorthings
+          STA_DB_USERNAME: sta
+          STA_DB_PASSWORD: sta
+        run: composer test:conformance
+
+  security:
+    name: Composer audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit --no-dev
