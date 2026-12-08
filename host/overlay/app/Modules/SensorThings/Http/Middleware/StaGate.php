@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\SensorThings\Http\Middleware;
 
+use App\Modules\SensorThings\Exceptions\UnauthenticatedException;
 use Closure;
 use Collaborall\TestbedSensordataServer\Exceptions\ForbiddenException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,6 +21,15 @@ use Symfony\Component\HttpFoundation\Response;
  * granted that scope explicitly. The /v1.1/health endpoint bypasses both
  * gates so a portal can probe before any STA access has been granted
  * (ADR-0019).
+ *
+ * Reads are public when `sensorthings.public_reads` is true (the demo
+ * default: the Sensor Portal and other viewers read without a token).
+ * Everything else needs a valid Sanctum bearer token: 401 without one, 403
+ * when the token lacks the ability.
+ *
+ * The middleware resolves the Sanctum guard itself instead of relying on an
+ * `auth:sanctum` entry before it in the route group: that entry would reject
+ * every anonymous request, including the public reads.
  */
 final class StaGate
 {
@@ -30,10 +41,11 @@ final class StaGate
     {
         $routeName = $request->route()?->getName();
         if (is_string($routeName) && in_array($routeName, self::BYPASS_ROUTES, true)) {
-            /** @var Response $response */
-            $response = $next($request);
+            return $this->pass($request, $next);
+        }
 
-            return $response;
+        if ($request->isMethodSafe() && (bool) config('sensorthings.public_reads', false)) {
+            return $this->pass($request, $next);
         }
 
         $abilities = (array) config('sensorthings.gates', [
@@ -44,14 +56,20 @@ final class StaGate
 
         $ability = $this->abilityFor($request, $routeName, $abilities);
 
-        if (Gate::denies($ability)) {
+        $user = Auth::guard('sanctum')->user();
+        if ($user === null) {
+            throw UnauthenticatedException::forGate($ability);
+        }
+
+        // Make the token's user the request user, so controllers see the same
+        // principal the gate checked.
+        Auth::setUser($user);
+
+        if (Gate::forUser($user)->denies($ability)) {
             throw ForbiddenException::forGate($ability);
         }
 
-        /** @var Response $response */
-        $response = $next($request);
-
-        return $response;
+        return $this->pass($request, $next);
     }
 
     /**
@@ -70,5 +88,13 @@ final class StaGate
         }
 
         return (string) ($abilities['write'] ?? 'sta.write');
+    }
+
+    private function pass(Request $request, Closure $next): Response
+    {
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }
